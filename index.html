@@ -194,6 +194,28 @@
     .records .row span:last-child { color: var(--accent); font-weight: 700; }
     .records .empty { color: var(--muted); }
 
+    /* 玩法说明（可折叠，游戏内可见） */
+    .help {
+      margin-top: 14px;
+      border-top: 1px dashed var(--border);
+      padding-top: 12px;
+      font-size: 13px;
+      color: var(--fg);
+    }
+    .help summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--muted);
+      user-select: none;
+      list-style: none;
+    }
+    .help summary::-webkit-details-marker { display: none; }
+    .help summary::before { content: "▸ "; color: var(--accent); }
+    .help[open] summary::before { content: "▾ "; }
+    .help ul { margin: 10px 0 0; padding-left: 18px; line-height: 1.7; }
+    .help li { margin: 4px 0; }
+    .help b { color: var(--accent); }
+
     /* ===== 棋盘 ===== */
     .board { position: relative; }
     .grid {
@@ -322,6 +344,17 @@
         <button id="recordBtn">成绩记录</button>
       </div>
       <div class="records hidden" id="records"></div>
+
+      <details class="help">
+        <summary>玩法说明（点击展开）</summary>
+        <ul>
+          <li>点「开始游戏」后，棋盘才会显示数字——开始前隐藏，防偷看。</li>
+          <li>按模式顺序点击：<b>正序</b>从 1 到 N²；<b>倒序</b>从 N² 到 1。选 <b>7×7</b> 自动进入倒序。</li>
+          <li>点错仅轻微抖动，不标记对错，也不影响计时。</li>
+          <li>点完最后一个数字，棋盘原地显示大号耗时与最佳对比。<b>计时全程后台进行，界面不显示任何时间</b>。</li>
+          <li>最佳成绩按「规格＋模式」存于本机浏览器，刷新不丢。</li>
+        </ul>
+      </details>
     </section>
 
     <!-- 游戏面板 -->
