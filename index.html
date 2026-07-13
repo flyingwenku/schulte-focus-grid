@@ -1,712 +1,787 @@
 <!DOCTYPE html>
-<!--
-  舒尔特方格专注力游戏  ·  单文件版（HTML + CSS + JS，零依赖、无后端）
+<!-- saved from url=(0032)http://localhost:8000/index.html -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
-  玩法：
-    1. 在设置面板顶部点「开始游戏」（最常用的按钮放在最上面）。
-    2. 棋盘空白格瞬间显示数字（正式开始前数字隐藏，防偷看）。
-    3. 按当前模式顺序点击：正序从 1 到 N²；倒序从 N² 到 1。
-       选 7×7（最大规格）时自动进入倒序模式。
-    4. 点错仅轻微抖动，不标记对错，也不影响计时。
-    5. 点完最后一个数字，棋盘原地淡出并显示大号耗时与最佳对比。
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>舒尔特方格专注力游戏</title>
+<link rel="icon" href="data:image/svg+xml,&lt;svg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 32 32&#39;&gt;&lt;rect x=&#39;3&#39; y=&#39;3&#39; width=&#39;10&#39; height=&#39;10&#39; rx=&#39;2&#39; fill=&#39;%23333&#39;/&gt;&lt;rect x=&#39;15&#39; y=&#39;3&#39; width=&#39;10&#39; height=&#39;10&#39; rx=&#39;2&#39; fill=&#39;%23d4763a&#39;/&gt;&lt;rect x=&#39;27&#39; y=&#39;3&#39; width=&#39;2&#39; height=&#39;10&#39; rx=&#39;1&#39; fill=&#39;%23ccc&#39; opacity=&#39;.4&#39;/&gt;&lt;rect x=&#39;3&#39; y=&#39;15&#39; width=&#39;10&#39; height=&#39;10&#39; rx=&#39;2&#39; fill=&#39;%2358a6ff&#39;/&gt;&lt;rect x=&#39;15&#39; y=&#39;15&#39; width=&#39;10&#39; height=&#39;10&#39; rx=&#39;2&#39; fill=&#39;%23333&#39; opacity=&#39;.15&#39;/&gt;&lt;rect x=&#39;27&#39; y=&#39;15&#39; width=&#39;2&#39; height=&#39;10&#39; rx=&#39;1&#39; fill=&#39;%23ccc&#39; opacity=&#39;.4&#39;/&gt;&lt;rect x=&#39;3&#39; y=&#39;27&#39; width=&#39;10&#39; height=&#39;2&#39; rx=&#39;1&#39; fill=&#39;%23ccc&#39; opacity=&#39;.4&#39;/&gt;&lt;rect x=&#39;15&#39; y=&#39;27&#39; width=&#39;10&#39; height=&#39;2&#39; rx=&#39;1&#39; fill=&#39;%23ccc&#39; opacity=&#39;.4&#39;/&gt;&lt;rect x=&#39;27&#39; y=&#39;27&#39; width=&#39;2&#39; height=&#39;2&#39; rx=&#39;1&#39; fill=&#39;%23ccc&#39; opacity=&#39;.4&#39;/&gt;&lt;/svg&gt;">
+<style>
+  /* ============== 主题变量 ============== */
+  :root {
+    --bg: #ffffff;
+    --fg: #1a1a1a;
+    --muted: #777;
+    --cell-bg: #f0efed;
+    --cell-fg: #222;
+    --cell-done: #e8e6e3;
+    --cell-done-fg: #aaa;
+    --accent: #333;
+    --accent-fg: #fff;
+    --border: #ddd;
+    --panel: #fafaf9;
+    --radius: 10px;
+    --font: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --logo-color: #1a1a1a;
+    --board-bg: transparent;
+  }
 
-  本地运行：
-    直接双击 index.html；或  python -m http.server 8000  →  http://localhost:8000/index.html
-  局域网手机访问：
-    python -m http.server 8000 --bind 0.0.0.0  →  手机访问 http://电脑局域网IP:8000/index.html
-  部署：纯静态文件，可托管到 GitHub Pages / Vercel / CloudBase 等任意平台。
-  数据：最佳成绩存于浏览器 localStorage（键名 schulte_best_{规格}_{asc|desc}）。
--->
-<html lang="zh-CN">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>舒尔特方格专注力游戏</title>
-  <!-- Favicon：彩色 3×3 方格 logo（data URI，无需外部文件） -->
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234a90d9'/%3E%3Cg fill='white'%3E%3Crect x='6' y='6' width='6' height='6' rx='1.5'/%3E%3Crect x='13' y='6' width='6' height='6' rx='1.5'/%3E%3Crect x='20' y='6' width='6' height='6' rx='1.5'/%3E%3Crect x='6' y='13' width='6' height='6' rx='1.5'/%3E%3Crect x='13' y='13' width='6' height='6' rx='1.5'/%3E%3Crect x='20' y='13' width='6' height='6' rx='1.5'/%3E%3Crect x='6' y='20' width='6' height='6' rx='1.5'/%3E%3Crect x='13' y='20' width='6' height='6' rx='1.5'/%3E%3Crect x='20' y='20' width='6' height='6' rx='1.5'/%3E%3C/g%3E%3C/svg%3E" />
-  <style>
-    /* ===== 全局字体渲染优化（消除 Windows ClearType 锯齿） ===== */
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0; padding: 0;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      text-rendering: optimizeLegibility;
-    }
-    body {
-      font-family: var(--font);
-      background: var(--bg);
-      color: var(--fg);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      padding: max(16px, env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
-      transition: background .35s ease, color .35s ease;
-    }
-    .app {
-      width: 100%;
-      max-width: 600px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
+  /* 暖阳风 — 温暖柔和 */
+  body.theme-warm {
+    --bg: #fdf8f3;
+    --fg: #4a3728;
+    --muted: #9c8575;
+    --cell-bg: #fff5eb;
+    --cell-fg: #b8633a;
+    --cell-done: #f0e4d8;
+    --cell-done-fg: #c4a992;
+    --accent: #d4763a;
+    --accent-fg: #fff;
+    --border: #e8d5c4;
+    --panel: #fef6ee;
+    --radius: 14px;
+    --font: "SF Pro Display", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+    --logo-color: #d4763a;
+    --board-bg: #fef8f1;
+  }
 
-    /* ===== 主题变量 ===== */
-    :root {
-      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-    }
-    /* 简约：黑白灰，按钮不纯黑（浅灰 #333 主按钮 + 浅底 ghost） */
-    body.theme-minimal {
-      --bg: #ffffff; --panel: #ffffff; --cell-bg: #fafafa;
-      --fg: #1a1a1a; --muted: #888888; --border: #dddddd;
-      --accent: #333333; --accent-fg: #ffffff; --cell-done: #ededed;
-    }
-    /* 暖阳：柔和奶油橙，干净不幼稚 */
-    body.theme-warm {
-      --bg: #fff8f0; --panel: #fffdfa; --cell-bg: #fff3e6;
-      --fg: #5a4632; --muted: #b08968; --border: #f0d9c0;
-      --accent: #e8895f; --accent-fg: #ffffff; --cell-done: #f3e2d2;
-      --font: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-    }
-    /* 暗夜：深色背景 + 蓝色高对比 */
-    body.theme-dark {
-      --bg: #0f1420; --panel: #161c2c; --cell-bg: #1d2433;
-      --fg: #e6edf7; --muted: #7c8aa5; --border: #2a3346;
-      --accent: #4a90d9; --accent-fg: #ffffff; --cell-done: #232c3e;
-      --font: "SF Mono", "Consolas", "Menlo", ui-monospace, monospace;
-    }
+  /* 暗夜风 — 深色高对比，不花哨 */
+  body.theme-dark {
+    --bg: #12131a;
+    --fg: #e4e4ec;
+    --muted: #6e7090;
+    --cell-bg: #1b1d28;
+    --cell-fg: #8ab4ff;
+    --cell-done: #181a24;
+    --cell-done-fg: #454a66;
+    --accent: #58a6ff;
+    --accent-fg: #0d1117;
+    --border: #2d3044;
+    --panel: #161822;
+    --radius: 10px;
+    --font: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --logo-color: #58a6ff;
+    --board-bg: #15161f;
+  }
 
-    /* ===== 顶部 ===== */
-    header {
-      display: flex; align-items: center; gap: 10px;
-      padding: 4px 2px;
-    }
-    .logo { width: 34px; height: 34px; flex: none; color: var(--accent); }
-    header h1 {
-      font-size: 19px; font-weight: 700; margin: 0; line-height: 1.2;
-    }
-    .status {
-      margin-left: auto;
-      font-size: 13px; color: var(--muted);
-      background: var(--cell-bg); padding: 4px 10px; border-radius: 20px;
-      white-space: nowrap;
-    }
+  /* ============== 基础布局 ============== */
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font);
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 20px);
+    transition: background .35s ease, color .35s ease;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  .app {
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
 
-    /* ===== 面板通用 ===== */
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      transition: background .35s ease, border-color .35s ease;
-    }
-    .hidden { display: none !important; }
+  /* ============== 顶部 + Logo ============== */
+  header {
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+  }
+  .logo-wrap { flex-shrink: 0; }
+  .logo-wrap svg {
+    width: 36px; height: 36px;
+    fill: none; stroke: var(--logo-color);
+    stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    transition: stroke .35s ease;
+  }
+  .header-text { text-align: left; }
+  header h1 {
+    margin: 0;
+    font-size: clamp(18px, 4.5vw, 24px);
+    letter-spacing: .5px;
+    font-weight: 800;
+  }
+  .status {
+    margin-top: 2px;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 500;
+  }
 
-    /* ===== 设置面板 ===== */
-    .group { margin-top: 16px; }
-    .label {
-      display: block; font-size: 13px; color: var(--muted);
-      margin-bottom: 8px; font-weight: 600;
-    }
-    /* 分段按钮组 */
-    .seg { display: flex; flex-wrap: wrap; gap: 8px; }
-    .seg button {
-      flex: 1 1 auto;
-      min-width: 52px;
-      padding: 10px 6px;
-      border: 1.5px solid var(--border);
-      background: var(--cell-bg);
-      color: var(--fg);
-      border-radius: 10px;
-      font-family: var(--font);
-      font-size: 14px;            /* 14px 整数，避免奇数像素导致 ClearType 锯齿 */
-      font-weight: 600;
-      cursor: pointer;
-      transition: background .15s ease, border-color .15s ease, transform .08s ease;
-    }
-    .seg button:active { transform: scale(.96); }
-    .seg button.active {
-      background: var(--accent);
-      color: var(--accent-fg);
-      border-color: var(--accent);
-    }
+  /* ============== 棋盘区 ============== */
+  .board-area {
+    position: relative;
+    width: 100%;
+    min-height: 320px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--board-bg);
+    border-radius: var(--radius);
+    padding: 10px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(var(--n), 1fr);
+    gap: clamp(4px, 1.2vw, 7px);
+    width: 100%;
+    max-width: 520px;
+    container-type: inline-size;
+    transition: opacity .3s ease;
+  }
+  .grid.fade-out { opacity: 0; pointer-events: none; }
+  .grid.hidden { display: none; }
 
-    .best-preview {
-      margin-top: 14px;
-      font-size: 13px; color: var(--muted);
-      text-align: center;
-    }
+  .cell {
+    aspect-ratio: 1 / 1;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--cell-bg);
+    color: var(--cell-fg);
+    font-size: calc(100cqw / var(--n) * 0.42);
+    font-family: var(--font);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    transition: background .22s ease, color .22s ease, transform .08s ease, border-color .22s ease;
+    padding: 0;
+  }
+  .cell:hover { border-color: var(--accent); }
+  .cell.revealed { animation: pop .28s ease both; animation-delay: calc(var(--i) * 15ms); }
+  @keyframes pop { from { opacity: 0; transform: scale(.82); } to { opacity: 1; transform: none; } }
 
-    /* 主按钮（开始游戏）：放在设置面板最顶端 */
-    .primary {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 12px;
-      background: var(--accent);
-      color: var(--accent-fg);
-      font-family: var(--font);
-      font-size: 17px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform .08s ease, opacity .15s ease;
-    }
-    .primary:active { transform: scale(.98); }
+  .cell.done {
+    background: var(--cell-done);
+    color: var(--cell-done-fg);
+    cursor: default;
+    border-color: transparent;
+  }
 
-    /* 工具行（音效 / 成绩记录） */
-    .tools { display: flex; gap: 8px; margin-top: 14px; }
-    .tools button {
-      flex: 1;
-      padding: 10px;
-      border: 1.5px solid var(--border);
-      background: var(--cell-bg);
-      color: var(--fg);
-      border-radius: 10px;
-      font-family: var(--font);
-      font-size: 14px; font-weight: 600;
-      cursor: pointer;
-    }
-    /* 音效「开」状态：简约/暖阳用浅底深字（不清爽的纯填充），暗夜用蓝色高亮 */
-    .tools button.on {
-      background: var(--cell-bg);
-      color: var(--fg);
-      border-color: var(--accent);
-    }
-    body.theme-dark .tools button.on {
-      background: var(--accent);
-      color: var(--accent-fg);
-      border-color: var(--accent);
-    }
+  .cell.shake { animation: shake .26s ease; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-5px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
 
-    /* 成绩记录面板 */
-    .records {
-      margin-top: 14px;
-      border-top: 1px dashed var(--border);
-      padding-top: 12px;
-      font-size: 13px;
-    }
-    .records h3 { margin: 0 0 8px; font-size: 14px; }
-    .records .row {
-      display: flex; justify-content: space-between;
-      padding: 5px 0; color: var(--fg);
-    }
-    .records .row span:last-child { color: var(--accent); font-weight: 700; }
-    .records .empty { color: var(--muted); }
+  /* ============== 结果区 ============== */
+  .result { text-align: center; width: 100%; }
+  .result.hidden { display: none; }
+  .result.show { animation: fadeScale .42s ease both; }
+  @keyframes fadeScale { from { opacity: 0; transform: scale(.65); } to { opacity: 1; transform: scale(1); } }
+  .big-time {
+    font-size: clamp(48px, 17vw, 100px);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: 2px;
+    color: var(--fg);
+  }
+  .cmp {
+    margin-top: 10px;
+    font-size: 15px;
+    color: var(--muted);
+    animation: fadeIn .5s ease both;
+    animation-delay: .25s;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-    /* 玩法说明（可折叠，游戏内可见） */
-    .help {
-      margin-top: 14px;
-      border-top: 1px dashed var(--border);
-      padding-top: 12px;
-      font-size: 13px;
-      color: var(--fg);
-    }
-    .help summary {
-      cursor: pointer;
-      font-weight: 600;
-      color: var(--muted);
-      user-select: none;
-      list-style: none;
-    }
-    .help summary::-webkit-details-marker { display: none; }
-    .help summary::before { content: "▸ "; color: var(--accent); }
-    .help[open] summary::before { content: "▾ "; }
-    .help ul { margin: 10px 0 0; padding-left: 18px; line-height: 1.7; }
-    .help li { margin: 4px 0; }
-    .help b { color: var(--accent); }
+  /* 设置态棋盘提示 */
+  .board-hint {
+    position: absolute;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+    pointer-events: none;
+  }
+  .board-hint.hidden { display: none; }
 
-    /* ===== 棋盘 ===== */
-    .board { position: relative; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(var(--n), 1fr);   /* 关键：明确列数，避免堆成竖线 */
-      gap: clamp(4px, 1.4vw, 8px);
-      container-type: inline-size;                      /* 供 cell 字号随容器缩放 */
-      touch-action: manipulation;                      /* 消除移动端点击延迟 */
-    }
-    .cell {
-      aspect-ratio: 1 / 1;
-      display: flex; align-items: center; justify-content: center;
-      background: var(--cell-bg);
-      border-radius: 10px;
-      font-size: clamp(14px, calc(42cqw / var(--n)), 52px);
-      font-weight: 700;
-      color: var(--fg);
-      cursor: pointer;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      transition: background .25s ease, color .25s ease, transform .08s ease, opacity .3s ease;
-    }
-    .cell:active { transform: scale(.95); }
-    /* 数字淡入（开始时） */
-    .cell .num {
-      opacity: 0;
-      transform: translateY(4px);
-      transition: opacity .3s ease, transform .3s ease;
-    }
-    .cell.show .num { opacity: 1; transform: none; }
-    /* 点击正确：置灰，不可再点 */
-    .cell.done {
-      background: var(--cell-done);
-      color: var(--muted);
-      cursor: default;
-      pointer-events: none;
-    }
-    .cell.done:active { transform: none; }
-    /* 点错：抖动提示 */
-    @keyframes shake {
-      0%,100% { transform: translateX(0); }
-      25% { transform: translateX(-5px); }
-      75% { transform: translateX(5px); }
-    }
-    .cell.shake { animation: shake .25s ease; }
+  /* ============== 控制区 ============== */
+  .panel { display: flex; flex-direction: column; gap: 11px; }
+  .panel.hidden { display: none; }
 
-    /* 完成：棋盘淡出 */
-    .grid.fade-out { opacity: 0; pointer-events: none; transition: opacity .4s ease; }
+  .group { display: flex; flex-direction: column; gap: 5px; }
+  .group > .label { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .seg { display: flex; flex-wrap: wrap; gap: 7px; }
+  .seg button {
+    flex: 1 1 auto;
+    min-width: 52px;
+    padding: 10px 6px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--cell-bg);
+    color: var(--cell-fg);
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: all .15s ease;
+  }
+  .seg button.active {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+  }
+  /* 简约风：active 按钮不用纯黑填充，更柔和 */
+  body.theme-minimal .seg button.active {
+    background: #e8e8e8;
+    color: #111;
+    border-color: #bbb;
+  }
+  body.theme-minimal .btn-row button:not(.ghost) { background: #333; }
 
-    /* ===== 结果（原地变身） ===== */
-    .result { text-align: center; padding: 20px 0; }
-    .result .time {
-      font-size: clamp(48px, 20cqw, 120px);
-      font-weight: 800;
-      letter-spacing: 1px;
-      color: var(--accent);
-      line-height: 1;
-      opacity: 0; transform: scale(.6);
-      transition: opacity .4s ease, transform .4s cubic-bezier(.2,.8,.3,1.2);
-    }
-    .result.show .time { opacity: 1; transform: scale(1); }
-    .result .compare {
-      margin-top: 14px; font-size: 15px; color: var(--muted);
-      opacity: 0; transition: opacity .4s ease .25s;
-    }
-    .result.show .compare { opacity: 1; }
-    .result-tools {
-      display: flex; gap: 10px; margin-top: 22px;
-      opacity: 0; transition: opacity .4s ease .4s;
-    }
-    .result.show .result-tools { opacity: 1; }
-    .result-tools .primary { font-size: 16px; padding: 12px; }
-    /* ghost 按钮：浅底深字，确保与 primary 明显区分 */
-    .ghost {
-      flex: 1;
-      padding: 12px;
-      border: 1.5px solid var(--border);
-      background: var(--panel);
-      color: var(--fg);
-      border-radius: 12px;
-      font-family: var(--font);
-      font-size: 16px; font-weight: 600;
-      cursor: pointer;
-    }
-    .ghost:active { transform: scale(.98); }
+  .best-preview {
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    min-height: 18px;
+  }
 
-    /* 游戏中底部「返回设置」 */
-    .play-tools { margin-top: 14px; display: flex; }
-  </style>
+  .btn-row { display: flex; gap: 10px; }
+  .btn-row button {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-family: var(--font);
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: opacity .15s ease, transform .08s ease;
+  }
+  .btn-row button:active { transform: scale(.97); opacity: .92; }
+  .btn-row button.ghost {
+    background: var(--panel);
+    color: var(--fg);
+    border: 1.5px solid var(--border);
+    font-weight: 600;
+  }
+
+  /* 工具行 */
+  .tools { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 2px; }
+  .tools button {
+    padding: 8px 13px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--fg);
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .tools button.on { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  /* 简约/暖阳：音效开关开启时用浅色背景，不抢视觉 */
+  body.theme-minimal .tools button.on,
+  body.theme-warm    .tools button.on {
+    background: #fff;
+    color: var(--fg);
+    border-color: var(--border);
+  }
+
+  /* 成绩记录面板 */
+  .history {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    background: var(--panel);
+    font-size: 13px;
+  }
+  .history.hidden { display: none; }
+  .history h3 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 600; }
+  .history ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .history li { display: flex; justify-content: space-between; padding: 5px 8px; border-radius: 8px; background: var(--cell-bg); }
+  .history li .v { color: var(--cell-fg); font-weight: 700; }
+  .history .empty { grid-column: 1 / -1; color: var(--muted); text-align: center; padding: 8px; }
+
+  .hint { font-size: 11px; color: var(--muted); text-align: center; line-height: 1.5; margin-top: 4px; }
+
+  /* 玩法说明（可折叠，游戏内可见） */
+  .help {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    background: var(--panel);
+    font-size: 13px;
+    color: var(--fg);
+  }
+  .help > summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--muted);
+    user-select: none;
+    list-style: none;
+  }
+  .help > summary::-webkit-details-marker { display: none; }
+  .help > summary::before { content: "▸ "; color: var(--accent); }
+  .help[open] > summary::before { content: "▾ "; }
+  .help ul { margin: 10px 0 0; padding-left: 18px; line-height: 1.7; }
+  .help li { margin: 4px 0; }
+  .help b { color: var(--accent); }
+</style>
 </head>
 <body class="theme-minimal">
-  <div class="app">
-    <header>
-      <!-- 内联 SVG logo：3×3 方格 + 延伸线，颜色跟随主题 -->
-      <svg class="logo" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-        <rect x="3" y="3" width="9" height="9" rx="2" fill="currentColor"/>
-        <rect x="15" y="3" width="9" height="9" rx="2" fill="currentColor" opacity=".55"/>
-        <rect x="27" y="3" width="9" height="9" rx="2" fill="currentColor" opacity=".3"/>
-        <rect x="3" y="15" width="9" height="9" rx="2" fill="currentColor" opacity=".55"/>
-        <rect x="15" y="15" width="9" height="9" rx="2" fill="currentColor"/>
-        <rect x="27" y="15" width="9" height="9" rx="2" fill="currentColor" opacity=".55"/>
-        <rect x="3" y="27" width="9" height="9" rx="2" fill="currentColor" opacity=".3"/>
-        <rect x="15" y="27" width="9" height="9" rx="2" fill="currentColor" opacity=".55"/>
-        <rect x="27" y="27" width="9" height="9" rx="2" fill="currentColor"/>
+<div class="app">
+  <!-- 顶部：Logo + 标题 -->
+  <header>
+    <div class="logo-wrap">
+      <!-- SVG logo：3×3 方格图标代表舒尔特方格 -->
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="4" y="4" width="12" height="12" rx="2.5"></rect>
+        <rect x="19" y="4" width="12" height="12" rx="2.5"></rect>
+        <rect x="34" y="4" width="2" height="12" rx="1" opacity=".25"></rect>
+        <rect x="4" y="19" width="12" height="12" rx="2.5"></rect>
+        <rect x="19" y="19" width="12" height="12" rx="2.5" fill="currentColor" opacity=".12"></rect>
+        <rect x="34" y="19" width="2" height="12" rx="1" opacity=".25"></rect>
+        <rect x="4" y="34" width="12" height="2" rx="1" opacity=".25"></rect>
+        <rect x="19" y="34" width="12" height="2" rx="1" opacity=".25"></rect>
+        <rect x="34" y="34" width="2" height="2" rx="1" opacity=".25"></rect>
       </svg>
+    </div>
+    <div class="header-text">
       <h1>舒尔特方格专注力游戏</h1>
-      <div class="status" id="status">5×5 · 正序</div>
-    </header>
+      <div class="status" id="status">3×3 · 正序</div>
+    </div>
+  </header>
 
-    <!-- 设置面板 -->
-    <section class="panel" id="setupPanel">
-      <button class="primary" id="startBtn">开始游戏</button>
-      <div class="best-preview" id="bestPreview">本组合最佳：暂无记录</div>
-
-      <div class="group">
-        <span class="label">规格</span>
-        <div class="seg" id="sizeSeg"></div>
-      </div>
-      <div class="group">
-        <span class="label">风格</span>
-        <div class="seg" id="themeSeg"></div>
-      </div>
-
-      <div class="tools">
-        <button id="soundBtn">音效：关</button>
-        <button id="recordBtn">成绩记录</button>
-      </div>
-      <div class="records hidden" id="records"></div>
-
-      <details class="help">
-        <summary>玩法说明（点击展开）</summary>
-        <ul>
-          <li>点「开始游戏」后，棋盘才会显示数字——开始前隐藏，防偷看。</li>
-          <li>按模式顺序点击：<b>正序</b>从 1 到 N²；<b>倒序</b>从 N² 到 1。选 <b>7×7</b> 自动进入倒序。</li>
-          <li>点错仅轻微抖动，不标记对错，也不影响计时。</li>
-          <li>点完最后一个数字，棋盘原地显示大号耗时与最佳对比。<b>计时全程后台进行，界面不显示任何时间</b>。</li>
-          <li>最佳成绩按「规格＋模式」存于本机浏览器，刷新不丢。</li>
-        </ul>
-      </details>
-    </section>
-
-    <!-- 游戏面板 -->
-    <section class="panel hidden" id="playPanel">
-      <div class="board">
-        <div class="grid" id="grid"></div>
-        <div class="result hidden" id="result">
-          <div class="time" id="finalTime">00.00s</div>
-          <div class="compare" id="compare"></div>
-          <div class="result-tools">
-            <button class="primary" id="againBtn">再来一局</button>
-            <button class="ghost" id="backBtn2">返回设置</button>
-          </div>
-        </div>
-      </div>
-      <div class="play-tools">
-        <button class="ghost" id="backBtn">返回设置</button>
-      </div>
-    </section>
+  <!-- 棋盘 / 结果区 -->
+  <div class="board-area">
+    <div class="grid" id="grid" style="--n: 3;"><button class="cell" data-num="9" style="--i: 0;"></button><button class="cell" data-num="1" style="--i: 1;"></button><button class="cell" data-num="4" style="--i: 2;"></button><button class="cell" data-num="7" style="--i: 3;"></button><button class="cell" data-num="6" style="--i: 4;"></button><button class="cell" data-num="8" style="--i: 5;"></button><button class="cell" data-num="5" style="--i: 6;"></button><button class="cell" data-num="3" style="--i: 7;"></button><button class="cell" data-num="2" style="--i: 8;"></button></div>
+    <div class="board-hint" id="boardHint">点击「开始游戏」<br>数字将在此显示</div>
+    <div class="result hidden" id="result">
+      <div class="big-time" id="bigTime">03.07s</div>
+      <div class="cmp" id="cmpText">本次 03.07s · 最佳 03.03s</div>
+    </div>
   </div>
 
-  <script>
-  (function () {
-    "use strict";
+  <!-- 设置面板 -->
+  <section class="panel" id="setupPanel">
+    <div class="btn-row">
+      <button id="startBtn">开始游戏</button>
+    </div>
+    <div class="best-preview" id="bestPreview">本组合最佳：03.03s</div>
+    <div class="group">
+      <span class="label">规格</span>
+      <div class="seg" id="sizeSeg"><button class="active">3×3</button><button>4×4</button><button>5×5</button><button>6×6</button><button>7×7</button></div>
+    </div>
+    <div class="group">
+      <span class="label">风格</span>
+      <div class="seg" id="themeSeg"><button class="active">简约</button><button>暖阳</button><button>暗夜</button></div>
+    </div>
+    <div class="tools">
+      <button id="soundBtn" class="">🔇 音效：关</button>
+      <button id="historyBtn">📊 成绩记录</button>
+    </div>
+    <div class="history hidden" id="history"><h3>各组合历史最佳</h3><ul><li><span>3×3 正序</span><span class="v">03.03s</span></li><li><span>3×3 倒序</span><span class="v">04.74s</span></li><li><span>4×4 正序</span><span class="v">08.78s</span></li><li><span>5×5 正序</span><span class="v">19.45s</span></li><li><span>6×6 正序</span><span class="v">55.41s</span></li></ul></div>
 
-    /* ===================== 配置与常量 ===================== */
-    const SIZES = [3, 4, 5, 6, 7];
-    const MAX_SIZE = 7;                       // 最大规格
-    const THEMES = [
-      ["minimal", "简约"],
-      ["warm", "暖阳"],
-      ["dark", "暗夜"],
-    ];
+    <details class="help">
+      <summary>玩法说明（点击展开）</summary>
+      <ul>
+        <li>点「开始游戏」后，棋盘才会显示数字——开始前隐藏，防偷看。</li>
+        <li>按模式顺序点击：<b>正序</b>从 1 到 N²；<b>倒序</b>从 N² 到 1。选 <b>7×7</b> 自动进入倒序。</li>
+        <li>点错仅轻微抖动并伴随提示音，不标记对错，也不影响计时。</li>
+        <li>点完最后一个数字，棋盘原地显示大号耗时与最佳对比。<b>计时全程后台进行，界面不显示任何时间</b>。</li>
+        <li>最佳成绩按「规格＋模式」存于本机浏览器，刷新不丢；电脑端可用数字键直接输入对应数字。</li>
+      </ul>
+    </details>
+  </section>
 
-    // 运行状态
-    let N = 5;                                 // 当前规格
-    let mode = "asc";                         // asc 正序 / desc 倒序（由规格自动决定）
-    let theme = "minimal";
-    let soundOn = false;
+  <!-- 进行中面板 -->
+  <section class="panel hidden" id="playPanel">
+    <div class="best-preview">专注点击，不要看时间～</div>
+    <div class="btn-row">
+      <button id="quitBtn" class="ghost">退出本局</button>
+    </div>
+  </section>
 
-    // 游戏运行态
-    let order = [];                           // 当前局数字的打乱顺序
-    let cellMap = {};                         // 数字 -> cell 元素
-    let target = 1;                           // 当前应点的目标数字
-    let startTime = 0;                        // 首次正确点击时记录（后台计时，不显示）
-    let running = false;                      // 是否处于游戏中
-    let finished = false;
+  <!-- 完成面板 -->
+  <section class="panel hidden" id="donePanel">
+    <div class="btn-row">
+      <button id="againBtn">再来一局</button>
+      <button id="backBtn" class="ghost">返回设置</button>
+    </div>
+  </section>
 
-    const LS_PREFIX = "schulte_best_";        // localStorage 键前缀
-    const CFG_KEY = "schulte_config";         // 配置记忆键
-    const memFallback = {};                   // localStorage 不可用时的内存降级
+  <p class="hint">提示：电脑端可用数字键直接输入对应数字；手机端直接点按即可。</p>
+</div>
 
-    /* ===================== DOM ===================== */
-    const statusEl = document.getElementById("status");
-    const sizeSeg = document.getElementById("sizeSeg");
-    const themeSeg = document.getElementById("themeSeg");
-    const bestPreview = document.getElementById("bestPreview");
-    const startBtn = document.getElementById("startBtn");
-    const soundBtn = document.getElementById("soundBtn");
-    const recordBtn = document.getElementById("recordBtn");
-    const recordsEl = document.getElementById("records");
-    const setupPanel = document.getElementById("setupPanel");
-    const playPanel = document.getElementById("playPanel");
-    const grid = document.getElementById("grid");
-    const result = document.getElementById("result");
-    const finalTimeEl = document.getElementById("finalTime");
-    const compareEl = document.getElementById("compare");
-    const againBtn = document.getElementById("againBtn");
-    const backBtn = document.getElementById("backBtn");
-    const backBtn2 = document.getElementById("backBtn2");
+<script>
+"use strict";
+/* ===================== 常量与状态 ===================== */
+const SIZES = [3, 4, 5, 6, 7];
+const MODES = [["asc", "正序"], ["desc", "倒序"]];
+const THEMES = [["minimal", "简约"], ["warm", "暖阳"], ["dark", "暗夜"]];
 
-    /* ===================== localStorage 容错 ===================== */
-    function lsGet(key) {
-      try { return localStorage.getItem(key); }
-      catch (e) { return key in memFallback ? memFallback[key] : null; }
+// 最大规格自动倒序
+const MAX_SIZE = SIZES[SIZES.length - 1]; // 7
+
+const memStore = {};            // localStorage 不可用时的内存降级存储
+
+let N = 5;                      // 当前规格(行列数)
+let mode = "asc";               // 当前模式
+let theme = "minimal";          // 当前风格
+let state = "setup";            // setup | playing | done
+let cells = [];                 // 当前局打乱后的数字数组
+let expectedNext = 1;           // 下一个应该点击的数字
+let clicked = 0;                // 已正确点击的数量
+let startTime = null;           // 后台计时起点
+let endTime = null;             // 后台计时终点
+let soundOn = true;             // 音效开关
+let historyOpen = false;        // 成绩记录面板是否展开
+let audioCtx = null;            // Web Audio 上下文(懒加载)
+
+/* ===================== DOM 引用 ===================== */
+const grid = document.getElementById("grid");
+const result = document.getElementById("result");
+const bigTime = document.getElementById("bigTime");
+const cmpText = document.getElementById("cmpText");
+const statusEl = document.getElementById("status");
+const bestPreview = document.getElementById("bestPreview");
+const setupPanel = document.getElementById("setupPanel");
+const playPanel = document.getElementById("playPanel");
+const donePanel = document.getElementById("donePanel");
+const sizeSeg = document.getElementById("sizeSeg");
+const themeSeg = document.getElementById("themeSeg");
+const historyEl = document.getElementById("history");
+const soundBtn = document.getElementById("soundBtn");
+const boardHint = document.getElementById("boardHint");
+
+/* ===================== 工具函数 ===================== */
+
+/** Fisher–Yates 洗牌 */
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/** 秒数 → "08.42" 格式 */
+function fmt(sec) {
+  const total = Math.round(Math.max(0, sec) * 100);
+  const s = Math.floor(total / 100);
+  const cs = total % 100;
+  return String(s).padStart(2, "0") + "." + String(cs).padStart(2, "0");
+}
+
+/* ---- 容错 localStorage 读写 ---- */
+function cfgKey()   { return "schulte_cfg"; }
+function bestKey(sz, m) { return `schulte_best_${sz}x${sz}_${m}`; }
+
+function lsGet(key) {
+  try { return localStorage.getItem(key); } catch (e) { return memStore[key] || null; }
+}
+function lsSet(key, val) {
+  try { localStorage.setItem(key, val); } catch (e) { memStore[key] = val; }
+}
+
+function loadConfig() {
+  try {
+    const raw = lsGet(cfgKey());
+    if (!raw) return;
+    const c = JSON.parse(raw);
+    if (SIZES.includes(c.N)) N = c.N;
+    if (MODES.some(([m]) => m === c.mode)) mode = c.mode;
+    if (THEMES.some(([t]) => t === c.theme)) theme = c.theme;
+  } catch (e) { /* 忽略损坏数据 */ }
+}
+
+function saveConfig() {
+  lsSet(cfgKey(), JSON.stringify({ N, mode, theme }));
+}
+
+function getBest(sz, m) {
+  const v = lsGet(bestKey(sz, m));
+  return v == null ? null : parseFloat(v);
+}
+function setBest(sz, m, sec) {
+  lsSet(bestKey(sz, m), String(sec));
+}
+
+/* ---- 音效(Web Audio，无需外部文件) ---- */
+function beep(freq, duration, type = "sine", gainVal = 0.16) {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + duration);
+  } catch (e) { /* 忽略音频异常 */ }
+}
+function soundClick()  { beep(660, 0.07, "sine"); }
+function soundFinish() {
+  [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.16, "triangle", 0.18), i * 80));
+}
+function soundError() { beep(180, 0.10, "square", 0.10); }
+
+/* ===================== 渲染：选择按钮组 ===================== */
+function renderSeg(container, items, current, onPick) {
+  container.innerHTML = "";
+  items.forEach(([val, label]) => {
+    const b = document.createElement("button");
+    b.textContent = label;
+    if (val === current) b.classList.add("active");
+    b.addEventListener("click", () => onPick(val));
+    container.appendChild(b);
+  });
+}
+
+function renderSize() {
+  renderSeg(sizeSeg, SIZES.map(s => [s, s + "×" + s]), N, v => {
+    N = v;
+    // 自动模式：最大规格倒序，其余正序
+    mode = (N === MAX_SIZE) ? "desc" : "asc";
+    saveConfig();
+    onSettingsChange();
+  });
+}
+
+function renderTheme() {
+  renderSeg(themeSeg, THEMES, theme, v => {
+    theme = v;
+    document.body.className = "theme-" + v;
+    saveConfig();
+    renderTheme();
+  });
+}
+
+/** 切换规格/模式/风格后统一刷新 */
+function onSettingsChange() {
+  renderSize();
+  renderTheme();
+  updateHeader();
+  updateBestPreview();
+  if (state === "setup") renderGrid(false);
+}
+
+/* ===================== 顶部状态 & 最佳预览 ===================== */
+function updateHeader() {
+  const mLbl = mode === "desc" ? "倒序" : "正序";
+  statusEl.textContent = `${N}×${N} · ${mLbl}`;
+}
+function updateBestPreview() {
+  const best = getBest(N, mode);
+  bestPreview.textContent = best == null ? "本组合最佳：暂无记录" : `本组合最佳：${fmt(best)}s`;
+}
+
+/* ===================== 棋盘渲染 ===================== */
+/**
+ * showNumbers: false = 空白格子(设置态)；true = 显示数字(开始态)
+ */
+function renderGrid(showNumbers) {
+  grid.style.setProperty("--n", N);
+  grid.innerHTML = "";
+  cells = shuffle(Array.from({ length: N * N }, (_, i) => i + 1));
+  cells.forEach((num, idx) => {
+    const cell = document.createElement("button");
+    cell.className = "cell";
+    cell.style.setProperty("--i", idx);
+    cell.dataset.num = num;
+    if (showNumbers) {
+      cell.textContent = num;
+      cell.classList.add("revealed");
     }
-    function lsSet(key, val) {
-      try { localStorage.setItem(key, val); }
-      catch (e) { memFallback[key] = val; }
+    cell.addEventListener("click", () => onCellClick(cell, num));
+    grid.appendChild(cell);
+  });
+}
+
+/* ===================== 交互逻辑 ===================== */
+function onCellClick(cell, num) {
+  if (state !== "playing") return;
+  if (cell.classList.contains("done")) return;
+
+  if (num === expectedNext) {
+    // 第一次正确点击 → 后台计时启动
+    if (startTime === null) startTime = performance.now();
+    cell.classList.add("done");
+    clicked++;
+    soundClick();
+
+    if (clicked === N * N) {
+      finish();
+    } else {
+      expectedNext = mode === "asc" ? expectedNext + 1 : expectedNext - 1;
     }
+  } else {
+    // 错误 → 轻微抖动 + 错误音
+    cell.classList.remove("shake");
+    void cell.offsetWidth;
+    cell.classList.add("shake");
+    soundError();
+  }
+}
 
-    // 最佳成绩读写（按 规格+模式 组合）
-    function bestKey() { return LS_PREFIX + N + "x" + N + "_" + mode; }
-    function getBest() {
-      const v = lsGet(bestKey());
-      return v == null ? null : parseFloat(v);
-    }
-    function setBest(sec) { lsSet(bestKey(), String(sec)); }
+function finish() {
+  endTime = performance.now();
+  const sec = (endTime - startTime) / 1000;
 
-    // 配置记忆（规格、风格）
-    function saveConfig() {
-      lsSet(CFG_KEY, JSON.stringify({ N: N, theme: theme }));
-    }
-    function loadConfig() {
-      try {
-        const raw = lsGet(CFG_KEY);
-        if (!raw) return;
-        const c = JSON.parse(raw);
-        if (SIZES.indexOf(c.N) >= 0) N = c.N;
-        if (THEMES.some(t => t[0] === c.theme)) theme = c.theme;
-      } catch (e) { /* 忽略损坏配置 */ }
-    }
+  // 更新历史最佳
+  const best = getBest(N, mode);
+  let isRecord = false;
+  if (best == null || sec < best) {
+    setBest(N, mode, sec);
+    isRecord = true;
+  }
 
-    /* ===================== 工具函数 ===================== */
-    function fmt(sec) { return sec.toFixed(2).padStart(5, "0") + "s"; }
+  state = "done";
+  setupPanel.classList.add("hidden");
+  playPanel.classList.add("hidden");
+  donePanel.classList.remove("hidden");
+  if (historyOpen) renderHistory();
 
-    function shuffle(arr) {
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      return arr;
-    }
+  // 棋盘淡出 → 结果原地现身
+  grid.classList.add("fade-out");
+  setTimeout(() => {
+    grid.classList.add("hidden");
+    showResult(sec, best, isRecord);
+    result.classList.remove("hidden");
+    result.classList.add("show");
+  }, 300);
+}
 
-    // 模式自动识别：最大规格 → 倒序，其余 → 正序
-    function autoMode() { return N === MAX_SIZE ? "desc" : "asc"; }
+function showResult(sec, best, isRecord) {
+  const t = fmt(sec);
+  bigTime.textContent = t + "s";
+  if (isRecord) {
+    cmpText.textContent = best == null
+      ? "🎉 首次完成！"
+      : `🎉 新纪录！原最佳 ${fmt(best)}s`;
+  } else {
+    cmpText.textContent = `本次 ${t}s · 最佳 ${fmt(best)}s`;
+  }
+  soundFinish();
+}
 
-    /* ===================== 音效（Web Audio，无外部文件） ===================== */
-    let audioCtx = null;
-    function ensureAudio() {
-      if (!audioCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) audioCtx = new AC();
-      }
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-    }
-    function beep(freq, dur, type) {
-      if (!soundOn || !audioCtx) return;
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.type = type || "sine";
-      o.frequency.value = freq;
-      g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.2, audioCtx.currentTime + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start();
-      o.stop(audioCtx.currentTime + dur);
-    }
-    function clickSound() { beep(660, 0.05, "sine"); }
-    function finishSound() {
-      beep(880, 0.12, "triangle");
-      setTimeout(() => beep(1175, 0.18, "triangle"), 120);
-    }
+/* ===================== 状态切换 ===================== */
+function goSetup() {
+  state = "setup";
+  grid.classList.remove("hidden", "fade-out");
+  result.classList.add("hidden");
+  result.classList.remove("show");
+  boardHint.classList.remove("hidden");
+  setupPanel.classList.remove("hidden");
+  playPanel.classList.add("hidden");
+  donePanel.classList.add("hidden");
+  updateHeader();
+  updateBestPreview();
+  renderGrid(false);
+}
 
-    /* ===================== 渲染：分段按钮组 ===================== */
-    function renderSeg(container, items, current, onPick) {
-      container.innerHTML = "";
-      items.forEach(([val, label]) => {
-        const b = document.createElement("button");
-        b.textContent = label;
-        if (val === current) b.classList.add("active");
-        b.addEventListener("click", () => onPick(val));
-        container.appendChild(b);
-      });
-    }
+function startGame() {
+  state = "playing";
+  startTime = null;
+  endTime = null;
+  clicked = 0;
+  expectedNext = mode === "asc" ? 1 : N * N;
 
-    function renderSize() {
-      renderSeg(sizeSeg, SIZES.map(s => [s, s + "×" + s]), N, v => {
-        N = v;
-        mode = autoMode();                 // 自动切换模式
-        saveConfig();
-        onSettingsChange();
-      });
-    }
-    function renderTheme() {
-      renderSeg(themeSeg, THEMES, theme, v => {
-        theme = v;
-        document.body.className = "theme-" + theme;
-        saveConfig();
-        onSettingsChange();
-      });
-    }
+  grid.classList.remove("hidden", "fade-out");
+  result.classList.add("hidden");
+  result.classList.remove("show");
+  boardHint.classList.add("hidden");
+  setupPanel.classList.add("hidden");
+  playPanel.classList.remove("hidden");
+  donePanel.classList.add("hidden");
 
-    // 设置变化时刷新头部、最佳预览
-    function onSettingsChange() {
-      mode = autoMode();
-      updateHeader();
-      updateBestPreview();
-    }
-    function updateHeader() {
-      const mLbl = mode === "desc" ? "倒序" : "正序";
-      statusEl.textContent = N + "×" + N + " · " + mLbl;
-    }
-    function updateBestPreview() {
-      const b = getBest();
-      bestPreview.textContent = "本组合最佳：" + (b == null ? "暂无记录" : fmt(b));
-    }
+  renderGrid(true);
 
-    /* ===================== 游戏流程 ===================== */
-    function startGame() {
-      ensureAudio();                        // 用户手势内初始化音频
-      mode = autoMode();
-      target = mode === "asc" ? 1 : N * N;
-      running = true;
-      finished = false;
-      startTime = 0;
+  // 用户手势内恢复音频上下文(iOS Safari 需要)
+  if (soundOn) {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    } catch (e) {}
+  }
+}
 
-      setupPanel.classList.add("hidden");
-      playPanel.classList.remove("hidden");
-      result.classList.add("hidden");
-      result.classList.remove("show");
-      grid.classList.remove("fade-out");
+function playAgain() { startGame(); }
 
-      renderGrid();
-    }
-
-    function renderGrid() {
-      grid.style.setProperty("--n", N);
-      grid.innerHTML = "";
-      cellMap = {};
-      // 生成 1..N² 并打乱
-      order = shuffle(Array.from({ length: N * N }, (_, i) => i + 1));
-
-      order.forEach(num => {
-        const cell = document.createElement("div");
-        cell.className = "cell";
-        const span = document.createElement("span");
-        span.className = "num";
-        span.textContent = num;
-        cell.appendChild(span);
-        cellMap[num] = cell;
-        cell.addEventListener("click", () => onCellClick(num, cell));
-        grid.appendChild(cell);
-      });
-
-      // 数字淡入（开始前隐藏，开始后显示）
-      requestAnimationFrame(() => {
-        grid.querySelectorAll(".cell").forEach(c => c.classList.add("show"));
-      });
-    }
-
-    function onCellClick(num, cell) {
-      if (!running || finished) return;
-      if (num === target) {
-        // 正确：置灰
-        cell.classList.add("done");
-        clickSound();
-        if (startTime === 0) startTime = performance.now();   // 首次正确点击才启动计时
-        // 推进目标
-        if (mode === "asc") target++;
-        else target--;
-        if (target > N * N || target < 1) finishGame();
-      } else {
-        // 错误：仅抖动，不标记
-        cell.classList.remove("shake");
-        void cell.offsetWidth;              // 重启动画
-        cell.classList.add("shake");
-        setTimeout(() => cell.classList.remove("shake"), 250);
-      }
-    }
-
-    function finishGame() {
-      finished = true;
-      running = false;
-      const sec = (performance.now() - startTime) / 1000;
-
-      // 棋盘淡出 → 结果淡入（原地变身，不弹窗）
-      grid.classList.add("fade-out");
-      finalTimeEl.textContent = fmt(sec);
-      renderCompare(sec);
-      result.classList.remove("hidden");
-      requestAnimationFrame(() => result.classList.add("show"));
-      finishSound();
-    }
-
-    function renderCompare(sec) {
-      const best = getBest();
-      if (best == null || sec < best) {
-        setBest(sec);
-        compareEl.textContent = best == null
-          ? "首次完成 · " + fmt(sec) + " 🎉"
-          : "破纪录：最佳 " + fmt(sec) + " · 新纪录！🎉";
-      } else {
-        compareEl.textContent = "本次 " + fmt(sec) + " · 最佳 " + fmt(best);
-      }
-      updateBestPreview();
-    }
-
-    function backToSetup() {
-      running = false;
-      finished = false;
-      playPanel.classList.add("hidden");
-      setupPanel.classList.remove("hidden");
-      updateBestPreview();
-      renderSize();                          // 刷新 active 状态
-    }
-
-    /* ===================== 成绩记录面板 ===================== */
-    function toggleRecords() {
-      if (!recordsEl.classList.contains("hidden")) {
-        recordsEl.classList.add("hidden");
-        return;
-      }
-      const rows = [];
-      SIZES.forEach(s => {
-        ["asc", "desc"].forEach(m => {
-          const v = lsGet(LS_PREFIX + s + "x" + s + "_" + m);
-          if (v != null) {
-            const label = s + "×" + s + " · " + (m === "desc" ? "倒序" : "正序");
-            rows.push([label, fmt(parseFloat(v))]);
-          }
-        });
-      });
-      recordsEl.innerHTML = "<h3>各组合最佳成绩</h3>";
-      if (rows.length === 0) {
-        recordsEl.innerHTML += '<div class="empty">暂无记录，先玩一局吧～</div>';
-      } else {
-        rows.sort((a, b) => parseFloat(a[1]) - parseFloat(b[1]));
-        rows.forEach(([l, t]) => {
-          const r = document.createElement("div");
-          r.className = "row";
-          r.innerHTML = "<span>" + l + "</span><span>" + t + "</span>";
-          recordsEl.appendChild(r);
-        });
-      }
-      recordsEl.classList.remove("hidden");
-    }
-
-    /* ===================== 键盘支持（PC） ===================== */
-    document.addEventListener("keydown", (e) => {
-      if (!running || finished) return;
-      if (e.key >= "0" && e.key <= "9") {
-        const num = parseInt(e.key, 10);
-        if (cellMap[num]) onCellClick(num, cellMap[num]);
+/* ===================== 成绩记录面板 ===================== */
+function renderHistory() {
+  let html = "<h3>各组合历史最佳</h3><ul>";
+  let any = false;
+  SIZES.forEach(s => {
+    MODES.forEach(([m, mL]) => {
+      const b = getBest(s, m);
+      if (b != null) {
+        any = true;
+        html += `<li><span>${s}×${s} ${mL}</span><span class="v">${fmt(b)}s</span></li>`;
       }
     });
+  });
+  html += any ? "</ul>" : '<div class="empty">还没有任何记录，去玩一局吧！</div>';
+  historyEl.innerHTML = html;
+}
 
-    /* ===================== 事件绑定 ===================== */
-    startBtn.addEventListener("click", startGame);
-    againBtn.addEventListener("click", startGame);
-    backBtn.addEventListener("click", backToSetup);
-    backBtn2.addEventListener("click", backToSetup);
-    recordBtn.addEventListener("click", toggleRecords);
-    soundBtn.addEventListener("click", () => {
-      soundOn = !soundOn;
-      soundBtn.textContent = "音效：" + (soundOn ? "开" : "关");
-      soundBtn.classList.toggle("on", soundOn);
-      if (soundOn) ensureAudio();
-    });
+/* ===================== 键盘支持(PC) ===================== */
+document.addEventListener("keydown", (e) => {
+  if (state !== "playing") return;
+  const n = parseInt(e.key, 10);
+  if (!isNaN(n) && n >= 1 && n <= N * N) {
+    const cell = [...grid.children].find(c => parseInt(c.dataset.num, 10) === n);
+    if (cell) onCellClick(cell, n);
+  }
+});
 
-    /* ===================== 初始化 ===================== */
-    function init() {
-      loadConfig();                          // 恢复上次配置（规格、风格）
-      document.body.className = "theme-" + theme;
-      renderSize();
-      renderTheme();
-      updateHeader();
-      updateBestPreview();
-    }
-    init();
-  })();
-  </script>
+/* ===================== 按钮事件绑定 ===================== */
+document.getElementById("startBtn").addEventListener("click", startGame);
+document.getElementById("quitBtn").addEventListener("click", goSetup);
+document.getElementById("againBtn").addEventListener("click", playAgain);
+document.getElementById("backBtn").addEventListener("click", goSetup);
+
+soundBtn.addEventListener("click", () => {
+  soundOn = !soundOn;
+  soundBtn.textContent = soundOn ? "🔊 音效：开" : "🔇 音效：关";
+  soundBtn.classList.toggle("on", soundOn);
+});
+
+document.getElementById("historyBtn").addEventListener("click", () => {
+  historyOpen = !historyOpen;
+  historyEl.classList.toggle("hidden", !historyOpen);
+  if (historyOpen) renderHistory();
+});
+
+/* ===================== 初始化 ===================== */
+function init() {
+  loadConfig();                        // 从 localStorage 恢复上次配置
+  // 启动时根据规格自动校正模式（防止缓存了不一致的模式）
+  mode = (N === MAX_SIZE) ? "desc" : "asc";
+  document.body.className = "theme-" + theme;
+  renderSize();
+  renderTheme();
+  updateHeader();
+  updateBestPreview();
+  renderGrid(false);
+}
+init();
+</script>
 </body>
 </html>
